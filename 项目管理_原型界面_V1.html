@@ -1,0 +1,706 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>项目管理平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+        
+        body {
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f0f2f5;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+        }
+        
+        .container {
+            width: 1440px;
+            height: 900px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+        }
+        
+        .sidebar {
+            width: 240px;
+            background: #1e293b;
+            color: white;
+            padding: 24px 0;
+            flex-shrink: 0;
+        }
+        
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 14px 24px;
+            margin: 4px 12px;
+            border-radius: 6px;
+            transition: all 0.3s;
+            color: #cbd5e1;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background: #334155;
+            color: white;
+        }
+        
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .header {
+            height: 72px;
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .content {
+            flex: 1;
+            overflow: auto;
+            padding: 24px 32px;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            color: #1e293b;
+        }
+        
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        
+        .project-card {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.03);
+            padding: 24px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .project-card:hover {
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            transform: translateY(-3px);
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 16px 0;
+        }
+        
+        .progress-value {
+            height: 100%;
+            border-radius: 4px;
+        }
+        
+        .project-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #64748b;
+            margin-top: 16px;
+        }
+        
+        .primary-btn {
+            background: #f97316;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .primary-btn:hover {
+            background: #ea580c;
+        }
+        
+        .alert-bar {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.03);
+        }
+        
+        .color-dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .overdue {
+            background: #f43f5e;
+        }
+        
+        .in-progress {
+            background: #f59e0b;
+        }
+        
+        .completed {
+            background: #10b981;
+        }
+        
+        .planned {
+            background: #4f46e5;
+        }
+        
+        .task-item {
+            border-bottom: 1px solid #e2e8f0;
+            padding: 12px 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .priority-indicator {
+            width: 4px;
+            height: 24px;
+            border-radius: 0 4px 4px 0;
+            margin-right: 16px;
+        }
+        
+        .high-priority {
+            background: #f43f5e;
+        }
+        
+        .medium-priority {
+            background: #f59e0b;
+        }
+        
+        .low-priority {
+            background: #10b981;
+        }
+        
+        .project-status {
+            font-size: 14px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+        
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 0 16px;
+            height: 48px;
+            width: 300px;
+        }
+        
+        .search-bar input {
+            background: transparent;
+            border: none;
+            height: 100%;
+            padding: 0 12px;
+            flex-grow: 1;
+            outline: none;
+        }
+        
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+        }
+        
+        .team-member {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-radius: 8px;
+            background: #f8fafc;
+            transition: all 0.3s;
+        }
+        
+        .team-member:hover {
+            background: #e2e8f0;
+        }
+        
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #0ea5e9;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 12px;
+            font-size: 14px;
+        }
+        
+        input, select {
+            padding: 10px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            width: 100%;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #94a3b8;
+        }
+        
+        .input-group {
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 侧边导航 -->
+        <div class="sidebar">
+            <div class="flex items-center justify-center mb-10">
+                <div class="font-bold text-2xl flex items-center">
+                    <iconify-icon icon="carbon:task" class="mr-2 text-orange-400 text-2xl"></iconify-icon>
+                    ProjectFlow
+                </div>
+            </div>
+            
+            <div class="nav-link active">
+                <iconify-icon icon="material-symbols:dashboard" class="mr-3 text-xl"></iconify-icon>
+                <span>项目概览</span>
+            </div>
+            <div class="nav-link">
+                <iconify-icon icon="fluent:task-list-square-ltr-20-regular" class="mr-3 text-xl"></iconify-icon>
+                <span>任务管理</span>
+            </div>
+            <div class="nav-link">
+                <iconify-icon icon="mdi:account-group" class="mr-3 text-xl"></iconify-icon>
+                <span>团队协作</span>
+            </div>
+            <div class="nav-link">
+                <iconify-icon icon="mdi:file-chart" class="mr-3 text-xl"></iconify-icon>
+                <span>项目统计</span>
+            </div>
+            <div class="nav-link mt-10">
+                <iconify-icon icon="material-symbols:settings" class="mr-3 text-xl"></iconify-icon>
+                <span>系统设置</span>
+            </div>
+            <div class="nav-link">
+                <iconify-icon icon="mdi:account-circle" class="mr-3 text-xl"></iconify-icon>
+                <span>个人中心</span>
+            </div>
+            
+            <div class="absolute bottom-6 w-[240px] px-4">
+                <div class="flex items-center p-3 bg-slate-700/60 rounded-xl">
+                    <div class="w-10 h-10 rounded-full bg-indigo-400 flex items-center justify-center text-white font-bold">S</div>
+                    <div class="ml-3">
+                        <div class="font-medium text-white">张明</div>
+                        <div class="text-sm text-slate-300">高级项目经理</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <!-- 顶部导航栏 -->
+            <div class="header">
+                <div class="font-semibold text-2xl text-slate-800">项目概览</div>
+                
+                <div class="flex items-center">
+                    <div class="search-bar mr-4">
+                        <iconify-icon icon="mdi:magnify" class="text-gray-400"></iconify-icon>
+                        <input type="text" placeholder="搜索项目或任务...">
+                    </div>
+                    <button class="primary-btn">
+                        <iconify-icon icon="mdi:plus"></iconify-icon>
+                        新建项目
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 主要内容区 -->
+            <div class="content">
+                <div class="alert-bar">
+                    <iconify-icon icon="mdi:alert-circle" class="text-xl text-yellow-500 mr-3"></iconify-icon>
+                    <div>
+                        <strong>2个任务</strong> 接近截止日期，<span class="cursor-pointer text-amber-700 font-medium">立即处理</span>
+                    </div>
+                </div>
+                
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <div class="text-slate-600 text-sm font-medium mb-3">总项目数</div>
+                        <div class="flex items-center">
+                            <div class="text-3xl font-bold text-slate-800">18</div>
+                            <div class="ml-auto p-2 bg-blue-50 rounded-lg">
+                                <iconify-icon icon="fontisto:projector" class="text-2xl text-blue-500"></iconify-icon>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="flex items-center mb-2">
+                            <span class="text-slate-600 text-sm font-medium">进行中</span>
+                            <span class="text-yellow-600 bg-yellow-50 px-2 py-1 rounded-full text-xs font-medium ml-auto">
+                                +2 本周新增
+                            </span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="text-3xl font-bold text-slate-800">6</div>
+                            <div class="ml-auto p-2 bg-amber-50 rounded-lg">
+                                <iconify-icon icon="mdi:progress-clock" class="text-2xl text-amber-500"></iconify-icon>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="text-slate-600 text-sm font-medium mb-3">即将到期</div>
+                        <div class="flex items-center">
+                            <div class="text-3xl font-bold text-slate-800">4</div>
+                            <div class="ml-auto p-2 bg-red-50 rounded-lg">
+                                <iconify-icon icon="mdi:alert-circle" class="text-2xl text-red-500"></iconify-icon>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="text-slate-600 text-sm font-medium mb-3">已完成</div>
+                        <div class="flex items-center">
+                            <div class="text-3xl font-bold text-slate-800">8</div>
+                            <div class="ml-auto p-2 bg-green-50 rounded-lg">
+                                <iconify-icon icon="mdi:check-circle" class="text-2xl text-green-500"></iconify-icon>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex items-center justify-between mb-6">
+                    <div class="section-title">所有项目</div>
+                    <div class="flex">
+                        <select class="mr-3 w-40">
+                            <option>按截止日期排序</option>
+                            <option>按创建时间</option>
+                            <option>按优先级</option>
+                        </select>
+                        <select class="w-32">
+                            <option>所有状态</option>
+                            <option>进行中</option>
+                            <option>已完成</option>
+                            <option>延迟</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="projects-grid">
+                    <!-- 项目卡片 1 -->
+                    <div class="project-card">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <div class="font-bold text-lg text-slate-800 mb-1">财务系统重构</div>
+                                <div class="project-status bg-blue-50 text-blue-700">产品设计</div>
+                            </div>
+                            <div class="flex -space-x-2">
+                                <div class="border-2 border-white rounded-full w-8 h-8 bg-purple-500"></div>
+                                <div class="border-2 border-white rounded-full w-8 h-8 bg-teal-500"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <div class="text-sm text-slate-500 mb-2 flex justify-between">
+                                <span>项目进度</span>
+                                <span>45%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-value bg-orange-500" style="width: 45%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="project-meta">
+                            <div class="flex items-center">
+                                <iconify-icon icon="mdi:clock-time-three" class="mr-1.5"></iconify-icon>
+                                <span>11.25 截止</span>
+                            </div>
+                            <div class="flex items-center">
+                                <iconify-icon icon="mdi:account" class="mr-1.5"></iconify-icon>
+                                <span>李思思</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 项目卡片 2 -->
+                    <div class="project-card">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <div class="font-bold text-lg text-slate-800 mb-1">移动端用户调研</div>
+                                <div class="project-status bg-orange-50 text-amber-700">调研分析</div>
+                            </div>
+                            <div class="flex -space-x-2">
+                                <div class="border-2 border-white rounded-full w-8 h-8 bg-sky-500"></div>
+                                <div class="border-2 border-white rounded-full w-8 h-8 bg-indigo-500"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <div class="text-sm text-slate-500 mb-2 flex justify-between">
+                                <span>项目进度</span>
+                                <span>72%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-value bg-green-500" style="width: 72%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="project-meta">
+                            <div class="flex items-center">
+                                <iconify-icon icon="mdi:clock-time-three" class="mr-1.5"></iconify-icon>
+                                <span>10.30 截止</span>
+                            </div>
+                            <div class="flex items-center">
+                                <iconify-icon icon="mdi:account" class="mr-1.5"></iconify-icon>
+                                <span>王浩</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 项目卡片 3 -->
+                    <div class="project-card">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <div class="font-bold text-lg text-slate-800 mb-1">新官网设计上线</div>
+                                <div class="project-status bg-green-50 text-green-700">开发中</div>
+                            </div>
+                            <div class="flex -space-x-2">
+                                <div class="border-2 border-white rounded-full w-8 h-8 bg-yellow-500"></div>
+                                <div class="border-2 border-white rounded-full w-8 h-8 bg-sky-500"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <div class="text-sm text-slate-500 mb-2 flex justify-between">
+                                <span>项目进度</span>
+                                <span>90%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-value bg-green-500" style="width: 90%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="project-meta">
+                            <div class="flex items-center">
+                                <iconify-icon icon="mdi:clock-time-three" class="mr-1.5"></iconify-icon>
+                                <span>11.08 截止</span>
+                            </div>
+                            <div class="flex items-center">
+                                <iconify-icon icon="mdi:account" class="mr-1.5"></iconify-icon>
+                                <span>陈思怡</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 项目卡片 4 -->
+                    <div class="project-card">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <div class="font-bold text-lg text-slate-800 mb-1">数据平台优化</div>
+                                <div class="project-status bg-blue-50 text-blue-700">规划中</div>
+                            </div>
+                            <div class="flex -space-x-2">
+                                <div class="border-2 border-white rounded-full w-8 h-8 bg-teal-500"></div>
+                                <div class="border-2 border-white rounded-full w-8 h-8 bg-rose-500"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <div class="text-sm text-slate-500 mb-2 flex justify-between">
+                                <span>项目进度</span>
+                                <span>32%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-value bg-orange-500" style="width: 32%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="project-meta">
+                            <div class="flex items-center">
+                                <iconify-icon icon="mdi:clock-time-three" class="mr-1.5"></iconify-icon>
+                                <span>12.15 截止</span>
+                            </div>
+                            <div class="flex items-center">
+                                <iconify-icon icon="mdi:account" class="mr-1.5"></iconify-icon>
+                                <span>刘一凡</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 项目卡片 5 -->
+                    <div class="project-card">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <div class="font-bold text-lg text-slate-800 mb-1">年终客户答谢活动</div>
+                                <div class="project-status bg-purple-50 text-purple-700">市场运营</div>
+                            </div>
+                            <div class="flex -space-x-2">
+                                <div class="border-2 border-white rounded-full w-8 h-8 bg-violet-500"></div>
+                                <div class="border-2 border-white rounded-full w-8 h-8 bg-pink-500"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <div class="text-sm text-slate-500 mb-2 flex justify-between">
+                                <span>项目进度</span>
+                                <span>65%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-value bg-orange-500" style="width: 65%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="project-meta">
+                            <div class="flex items-center">
+                                <iconify-icon icon="mdi:clock-time-three" class="mr-1.5"></iconify-icon>
+                                <span>11.12 截止</span>
+                            </div>
+                            <div class="flex items-center">
+                                <iconify-icon icon="mdi:account" class="mr-1.5"></iconify-icon>
+                                <span>张逸凡</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 项目卡片 6 -->
+                    <div class="project-card">
+                        <div class="flex items-start">
+                            <button class="w-full h-full flex flex-col items-center justify-center p-12 text-blue-600 border-2 border-dashed border-blue-200 rounded-xl">
+                                <iconify-icon icon="mdi:plus" class="text-4xl mb-3"></iconify-icon>
+                                <div class="font-medium">新建项目</div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-6">
+                    <div>
+                        <div class="section-title">待办任务</div>
+                        <div class="bg-white border border-slate-200 rounded-xl">
+                            <div class="task-item">
+                                <div class="priority-indicator high-priority"></div>
+                                <div class="flex-grow">
+                                    <div class="font-medium text-slate-800">完成产品原型设计</div>
+                                    <div class="text-sm text-slate-500 flex items-center mt-1">
+                                        <span class="mr-4">财务系统重构</span>
+                                        <span>张明 · 今天到期</span>
+                                    </div>
+                                </div>
+                                <button class="text-sm font-medium text-blue-600">查看</button>
+                            </div>
+                            <div class="task-item">
+                                <div class="priority-indicator high-priority"></div>
+                                <div class="flex-grow">
+                                    <div class="font-medium text-slate-800">用户调研报告整理</div>
+                                    <div class="text-sm text-slate-500 flex items-center mt-1">
+                                        <span class="mr-4">移动端用户调研</span>
+                                        <span>王浩 · 明天到期</span>
+                                    </div>
+                                </div>
+                                <button class="text-sm font-medium text-blue-600">查看</button>
+                            </div>
+                            <div class="task-item">
+                                <div class="priority-indicator medium-priority"></div>
+                                <div class="flex-grow">
+                                    <div class="font-medium text-slate-800">官网SEO方案确认</div>
+                                    <div class="text-sm text-slate-500 flex items-center mt-1">
+                                        <span class="mr-4">新官网设计上线</span>
+                                        <span>陈思怡 · 2天后</span>
+                                    </div>
+                                </div>
+                                <button class="text-sm font-medium text-blue-600">查看</button>
+                            </div>
+                            <div class="task-item">
+                                <div class="priority-indicator low-priority"></div>
+                                <div class="flex-grow">
+                                    <div class="font-medium text-slate-800">准备开发环境</div>
+                                    <div class="text-sm text-slate-500 flex items-center mt-1">
+                                        <span class="mr-4">数据平台优化</span>
+                                        <span>刘一凡 · 下周</span>
+                                    </div>
+                                </div>
+                                <button class="text-sm font-medium text-blue-600">查看</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="section-title">团队成员</div>
+                        <div class="team-grid">
+                            <div class="team-member">
+                                <div class="avatar">张</div>
+                                <div>
+                                    <div class="font-medium text-slate-800">张明</div>
+                                    <div class="text-sm text-slate-500">项目经理</div>
+                                </div>
+                            </div>
+                            <div class="team-member">
+                                <div class="avatar">王</div>
+                                <div>
+                                    <div class="font-medium text-slate-800">王浩</div>
+                                    <div class="text-sm text-slate-500">产品经理</div>
+                                </div>
+                            </div>
+                            <div class="team-member">
+                                <div class="avatar">李</div>
+                                <div>
+                                    <div class="font-medium text-slate-800">李思思</div>
+                                    <div class="text-sm text-slate-500">设计师</div>
+                                </div>
+                            </div>
+                            <div class="team-member">
+                                <div class="avatar">陈</div>
+                                <div>
+                                    <div class="font-medium text-slate-800">陈思怡</div>
+                                    <div class="text-sm text-slate-500">前端开发</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body></html>
