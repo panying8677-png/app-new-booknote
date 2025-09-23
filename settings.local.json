@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(npm run dev)",
+      "Bash(npm run build)",
+      "Bash(tree:*)",
+      "Bash(npm run dev:*)",
+      "Bash(dir:*)",
+      "Bash(sed:*)",
+      "Bash(npm run lint)",
+      "Bash(curl:*)",
+      "Bash(npx playwright install:*)",
+      "Bash(mkdir:*)",
+      "Bash(npx playwright test:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
